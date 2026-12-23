@@ -239,3 +239,75 @@ describe("summarizeDeviceFromAllStatus", () => {
     expect(summary.telemetry).toEqual({});
   });
 });
+
+describe("summarizeDeviceFromAllStatus energy meter, input and flood telemetry", () => {
+  it("summarizes em1 channels with unit-suffixed numeric fields only", () => {
+    const { telemetry } = summarizeDeviceFromAllStatus("em", {
+      "em1:0": {
+        id: 0,
+        act_power: 1637.2,
+        aprt_power: 1735.4,
+        current: 7.347,
+        voltage: 234.8,
+        pf: 0.93,
+        freq: 50,
+        calibration: "factory",
+      },
+      "em1:1": { id: 1, act_power: 0, current: "n/a", voltage: null },
+      "em1:2": { id: 2, calibration: "factory" },
+    });
+    expect(telemetry).toEqual({
+      "em1:0": {
+        act_power_w: 1637.2,
+        aprt_power_va: 1735.4,
+        current_a: 7.347,
+        voltage_v: 234.8,
+        pf: 0.93,
+        freq_hz: 50,
+      },
+      "em1:1": { act_power_w: 0 },
+    });
+  });
+
+  it("summarizes em1data cumulative energy and skips empty or non-numeric entries", () => {
+    const { telemetry } = summarizeDeviceFromAllStatus("em", {
+      "em1data:0": { id: 0, total_act_energy: 5950764.5, total_act_ret_energy: 463.89 },
+      "em1data:1": { id: 1, total_act_energy: 12 },
+      "em1data:2": { id: 2, total_act_energy: "oops", total_act_ret_energy: null },
+      "em1data:3": "not-a-record",
+    });
+    expect(telemetry).toEqual({
+      "em1data:0": { total_act_energy_wh: 5950764.5, total_act_ret_energy_wh: 463.89 },
+      "em1data:1": { total_act_energy_wh: 12 },
+    });
+  });
+
+  it("summarizes digital and analog inputs and keeps null inputs out of the summary", () => {
+    const { telemetry } = summarizeDeviceFromAllStatus("i4", {
+      "input:0": { id: 0, state: true },
+      "input:1": { id: 1, state: false },
+      "input:2": { id: 2, state: null, percent: 42.5 },
+      "input:3": { id: 3, state: true, percent: 10 },
+      "input:4": { id: 4, state: null, percent: null, errors: [] },
+      "input:5": { id: 5, state: "high", percent: "50" },
+    });
+    expect(telemetry).toEqual({
+      "input:0": { state: true },
+      "input:1": { state: false },
+      "input:2": { percent: 42.5 },
+      "input:3": { state: true, percent: 10 },
+    });
+  });
+
+  it("summarizes flood sensor alarm, mute and alarm mode when present", () => {
+    const { telemetry } = summarizeDeviceFromAllStatus("flood", {
+      "flood:0": { id: 0, alarm: false, mute: false, _alarm_mode: "rain" },
+      "flood:1": { id: 1, alarm: true },
+      "flood:2": { id: 2, alarm: "yes", mute: 1, _alarm_mode: 5 },
+    });
+    expect(telemetry).toEqual({
+      "flood:0": { alarm: false, mute: false, alarm_mode: "rain" },
+      "flood:1": { alarm: true },
+    });
+  });
+});

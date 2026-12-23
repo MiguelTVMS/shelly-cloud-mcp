@@ -86,14 +86,21 @@ node dist/index.js
 
 The server is built against the [Shelly Cloud Control API](https://shelly-api-docs.shelly.cloud/cloud-control-api/) and has been tested as follows:
 
+- **Live-verified switch & group control (`shelly_control_switch`, `shelly_control_group`):** `on`, `off`, `toggle`, `toggle_after` auto-revert and switch groups, with every state change cross-checked in Home Assistant and Shelly Cloud:
+  - Shelly 1PM Gen4 (`S4SW-001P16EU`, `switch:0`)
+  - Shelly 2PM Gen4 (`S4SW-002P16EU`): multi-channel (`channel: 0` and `1`) and multi-target groups
+  - Shelly 2PM Gen3 (`S3SW-002P16EU`): multi-channel (`channel: 0` and `1`) and multi-target groups
+  - Shelly 1PM Mini Gen4 (`S4SW-001P8EU`, `switch:0`) including groups
 - **Live-verified read & telemetry (`shelly_list_devices`, `shelly_get_device_status`, `shelly_get_devices_status`, `shelly_check_firmware_updates`):**
-  - **Gen4:** Shelly 1PM Gen4 (`S4SW-001P16EU`), Shelly 2PM Gen4 (`S4SW-002P16EU`), Shelly 1PM Mini Gen4 (`S4SW-001P8EU`), Shelly Power Strip Gen4 (`S4PL-00416EU`), Shelly Flood Gen4 (`S4SN-0071A`).
-  - **Gen3:** Shelly 2PM Gen3 (`S3SW-002P16EU`), Shelly Plug S Gen3 (`S3PL-00112EU`), Shelly EM Gen3 (`S3EM-002CXCEU`), Shelly Gen3 sensor (`S3SN-0024X`).
-  - **Shelly BLU (via cloud-connected gateways):** Shelly BLU Button1 (`SBBT-002C`), Shelly BLU H&T (`SBHT-203C`).
-- **Live-verified device control (`shelly_control_switch`, `shelly_control_group`):**
-  - Verified end-to-end (`on`, `off`, `toggle`, `toggle_after` auto-revert timer, and switch groups) against a Shelly 1PM Gen4 (`S4SW-001P16EU`, `switch:0`) with state changes cross-checked in Home Assistant.
-- **Unit-tested with mocked API responses (live hardware feedback welcome):**
-  - `shelly_control_light` (dimmers / RGBW), `shelly_control_cover` (rollers / blinds / slat tilt), and Gen1 devices. If you test these on physical hardware and spot any quirks, please open an issue or PR!
+  - Shelly Power Strip 4 Gen4 (`S4PL-00416EU`)
+  - Shelly Plug S Gen3 (`S3PL-00112EU`)
+  - Shelly EM Gen3 (`S3EM-002CXCEU`): `shelly_list_devices` summarizes `em1:*` (power, apparent power, current, voltage, power factor, frequency) and `em1data:*` (total active and returned energy)
+  - Shelly I4 Gen3 (`S3SN-0024X`): `shelly_list_devices` summarizes each `input:*` state
+  - Shelly Flood Gen4 (`S4SN-0071A`): `shelly_list_devices` summarizes `flood:*` alarm, mute and alarm mode, plus battery
+  - Shelly BLU H&T (`SBHT-203C`): temperature, humidity and battery
+  - Shelly BLU Button1 (`SBBT-002C`): battery, firmware and last button event
+- **Unit-tested with mocked API responses (community feedback welcome):**
+  - `shelly_control_light` (dimmers / lights), `shelly_control_cover` (rollers / covers, slat tilt), and Gen1 relays. If you test these on physical hardware and spot any quirks, please open an issue or PR!
 
 ### Known API Behaviors & Performance Notes
 

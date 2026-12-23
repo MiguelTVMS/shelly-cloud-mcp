@@ -308,6 +308,22 @@ export function extractSwitchOutputState(
 }
 
 /**
+ * Copies the listed numeric fields from a status component into a compact entry,
+ * renaming them (for example to include units). Non-numeric values are skipped.
+ */
+function pickNumbers(
+  value: Record<string, unknown>,
+  fields: Record<string, string>,
+): Record<string, number> {
+  const entry: Record<string, number> = {};
+  for (const [from, to] of Object.entries(fields)) {
+    const n = value[from];
+    if (typeof n === "number") entry[to] = n;
+  }
+  return entry;
+}
+
+/**
  * Converts a raw entry from /device/all_status into a compact, AI-friendly summary.
  */
 export function summarizeDeviceFromAllStatus(
@@ -412,6 +428,33 @@ export function summarizeDeviceFromAllStatus(
       if (typeof value["tC"] === "number") telemetry[key] = { temp_c: value["tC"] };
     } else if (key.startsWith("humidity:")) {
       if (typeof value["rh"] === "number") telemetry[key] = { rh_pct: value["rh"] };
+    } else if (key.startsWith("em1:")) {
+      const entry = pickNumbers(value, {
+        act_power: "act_power_w",
+        aprt_power: "aprt_power_va",
+        current: "current_a",
+        voltage: "voltage_v",
+        pf: "pf",
+        freq: "freq_hz",
+      });
+      if (Object.keys(entry).length > 0) telemetry[key] = entry;
+    } else if (key.startsWith("em1data:")) {
+      const entry = pickNumbers(value, {
+        total_act_energy: "total_act_energy_wh",
+        total_act_ret_energy: "total_act_ret_energy_wh",
+      });
+      if (Object.keys(entry).length > 0) telemetry[key] = entry;
+    } else if (key.startsWith("input:")) {
+      const entry: Record<string, unknown> = {};
+      if (typeof value["state"] === "boolean") entry["state"] = value["state"];
+      if (typeof value["percent"] === "number") entry["percent"] = value["percent"];
+      if (Object.keys(entry).length > 0) telemetry[key] = entry;
+    } else if (key.startsWith("flood:")) {
+      const entry: Record<string, unknown> = {};
+      if (typeof value["alarm"] === "boolean") entry["alarm"] = value["alarm"];
+      if (typeof value["mute"] === "boolean") entry["mute"] = value["mute"];
+      if (typeof value["_alarm_mode"] === "string") entry["alarm_mode"] = value["_alarm_mode"];
+      if (Object.keys(entry).length > 0) telemetry[key] = entry;
     } else if (key.startsWith("devicepower:")) {
       if (isRecord(value["battery"]) && typeof value["battery"]["percent"] === "number") {
         telemetry[key] = { battery_pct: value["battery"]["percent"] };
