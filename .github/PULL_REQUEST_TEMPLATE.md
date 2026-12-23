@@ -11,6 +11,6 @@
 - [ ] `npm run typecheck` passes with zero warnings
 - [ ] `npm run lint` passes with zero warnings
 - [ ] `npm run build` succeeds cleanly
-- [ ] `npm test` passes
+- [ ] `npm run test:coverage` passes (minimum 90% coverage)
 - [ ] `npm run smoke` passes
 - [ ] No secrets or Shelly Cloud credentials included

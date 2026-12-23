@@ -36,13 +36,15 @@
     "cursor-plugin"
   ],
   "scripts": {
-    "clean": "rm -rf dist dist-test",
+    "clean": "rm -rf dist coverage",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
-    "lint": "eslint --max-warnings=0 src test scripts",
+    "lint": "eslint --max-warnings=0 src test scripts vitest.config.ts",
     "build": "rm -rf dist && tsc -p tsconfig.json && chmod +x dist/index.js",
-    "test": "rm -rf dist-test && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
+    "test": "vitest run",
     "smoke": "node scripts/smoke-test.mjs",
-    "prepublishOnly": "npm run typecheck && npm run lint && npm run build && npm test && npm run smoke"
+    "prepublishOnly": "npm run typecheck && npm run lint && npm run build && npm run test:coverage && npm run smoke",
+    "test:coverage": "vitest run --coverage",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
@@ -51,8 +53,10 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.17.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^4.1.12"
   }
 }

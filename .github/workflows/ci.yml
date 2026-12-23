@@ -48,8 +48,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Unit & MCP tests
-        run: npm test
+      - name: Unit & MCP tests with coverage (minimum 90%)
+        run: npm run test:coverage
 
       - name: Stdio MCP smoke test
         run: npm run smoke

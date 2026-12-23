@@ -112,9 +112,11 @@ npm ci
 npm run typecheck
 npm run lint
 npm run build
-npm test
+npm run test:coverage
 npm run smoke
 ```
+
+Tests run on [Vitest](https://vitest.dev) with V8 coverage. `npm run test:coverage` enforces a **90% minimum** for statements, branches, functions and lines (the suite currently exceeds 99%). A committed `pre-push` git hook (`.githooks/pre-push`, enabled automatically by `npm install`) runs lint, typecheck, coverage-gated tests and build before every push.
 
 ### Contributing & GitFlow
 
@@ -123,7 +125,7 @@ This repository uses **GitFlow**: `develop` is the default branch for ongoing wo
 ### Testing Instructions for Marketplace Reviewers
 
 1. **Automated test suite (no Shelly account required):**
-   Run `npm ci && npm run typecheck && npm run build && npm test`. All unit and in-memory MCP protocol tests use mocked HTTP responses and verify URL normalization, secret redaction, rate limiting, HTTP 429 retry, and all 8 MCP tools.
+   Run `npm ci && npm run typecheck && npm run build && npm run test:coverage`. All unit and in-memory MCP protocol tests use mocked HTTP responses and verify URL normalization, secret redaction, rate limiting, HTTP 429 retry, and all 8 MCP tools.
 2. **Stdio MCP smoke test:**
    Start `SHELLY_CLOUD_SERVER=https://shelly-1-eu.shelly.cloud SHELLY_CLOUD_AUTH_KEY=dummy node dist/index.js` and send JSON-RPC `initialize` followed by `tools/list` over stdio to confirm all 8 tools and their annotations are advertised cleanly.
 3. **Live Shelly Cloud verification (optional):**

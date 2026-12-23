@@ -31,9 +31,11 @@ npm ci
 npm run typecheck
 npm run lint
 npm run build
-npm test
+npm run test:coverage   # Vitest + v8 coverage, minimum 90% for statements, branches, functions and lines
 npm run smoke
 ```
+
+A committed `pre-push` hook (`.githooks/pre-push`, enabled automatically by `npm install` through the `prepare` script, or manually with `git config core.hooksPath .githooks`) runs `npm run lint`, `npm run typecheck`, `npm run test:coverage` and `npm run build` before every push and aborts the push if any step fails.
 
 ## Security & Secrets
 

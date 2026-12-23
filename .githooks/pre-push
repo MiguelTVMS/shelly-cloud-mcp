@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Pre-push quality gate: lint, typecheck, tests with >=90% coverage, and build must all pass.
+# Enable with: git config core.hooksPath .githooks   (done automatically by `npm install` via the prepare script)
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+echo "[pre-push] Running quality gate (lint, typecheck, test:coverage >= 90%, build)..."
+
+run_step() {
+  local name="$1"
+  shift
+  echo "[pre-push] -> $name"
+  if ! "$@"; then
+    echo "[pre-push] FAILED: $name. Push aborted." >&2
+    exit 1
+  fi
+}
+
+run_step "npm run lint" npm run lint
+run_step "npm run typecheck" npm run typecheck
+run_step "npm run test:coverage" npm run test:coverage
+run_step "npm run build" npm run build
+
+echo "[pre-push] All checks passed."
