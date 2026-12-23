@@ -17,7 +17,7 @@ import type {
 } from "./shelly-client.js";
 
 export const SERVER_NAME = "shelly-cloud-mcp";
-export const SERVER_VERSION = "0.1.4";
+export const SERVER_VERSION = "0.1.5";
 
 function buildPick(
   pick: readonly string[] | undefined,
