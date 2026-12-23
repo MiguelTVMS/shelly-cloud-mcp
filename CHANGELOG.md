@@ -6,6 +6,10 @@ GitHub Releases include the section of this file that matches the release tag, f
 
 ## [Unreleased]
 
+### Changed
+
+- README badges (npm version, CI, license, Node.js) and a clearer intro covering supported Shelly devices and MCP clients; expanded npm `keywords` and an unofficial note in the `package.json` description for better discoverability.
+
 ## [0.1.4] - 2026-12-23
 
 ### Added

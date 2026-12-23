@@ -1,6 +1,11 @@
 # Shelly Cloud MCP Server & Marketplace Plugin
 
-An open-source (MIT) [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server and Grok Bot / Cursor marketplace plugin for monitoring and controlling **Shelly** smart home devices (Gen1, Gen2, Gen3, and Gen4) via the official [Shelly Cloud Control API](https://shelly-api-docs.shelly.cloud/cloud-control-api/).
+[![npm version](https://img.shields.io/npm/v/shelly-cloud-mcp)](https://www.npmjs.com/package/shelly-cloud-mcp)
+[![CI](https://github.com/MiguelTVMS/shelly-cloud-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MiguelTVMS/shelly-cloud-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node.js](https://img.shields.io/node/v/shelly-cloud-mcp)](https://www.npmjs.com/package/shelly-cloud-mcp)
+
+An open-source (MIT) [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server and Grok Bot / Cursor marketplace plugin for controlling and monitoring **Shelly** Gen1, Gen2, Gen3, Gen4, and BLU smart home devices from Claude Code, OpenAI Codex, Cursor, Claude Desktop, and Grok Bot via the official [Shelly Cloud Control API](https://shelly-api-docs.shelly.cloud/cloud-control-api/). Switch relays, dim lights, move covers, toggle plugs and power strips, and read energy meters and sensors, including popular models such as the Shelly 1PM, 2PM, Plug S, EM, Flood, and H&T.
 
 > **Disclaimer:** This is an unofficial, community-maintained open-source project and is not affiliated with, endorsed by, or sponsored by Shelly Europe Ltd. "Shelly" is a trademark of Shelly Europe Ltd.
 

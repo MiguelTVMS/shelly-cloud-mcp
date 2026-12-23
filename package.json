@@ -1,7 +1,7 @@
 {
   "name": "shelly-cloud-mcp",
   "version": "0.1.4",
-  "description": "Open-source Model Context Protocol (MCP) server for the Shelly Cloud Control API",
+  "description": "Unofficial open-source Model Context Protocol (MCP) server for the Shelly Cloud Control API (Claude Code, Codex, Cursor, Grok Bot)",
   "license": "MIT",
   "author": "Miguel Silva <miguel@miguel.ms>",
   "type": "module",
@@ -33,7 +33,17 @@
     "smart-home",
     "iot",
     "grok-bot",
-    "cursor-plugin"
+    "cursor-plugin",
+    "mcp-server",
+    "home-automation",
+    "claude",
+    "claude-code",
+    "claude-desktop",
+    "codex",
+    "cursor",
+    "ai-agent",
+    "shelly-gen3",
+    "shelly-gen4"
   ],
   "scripts": {
     "clean": "rm -rf dist coverage",
