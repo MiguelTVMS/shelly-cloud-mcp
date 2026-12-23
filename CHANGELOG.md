@@ -6,6 +6,18 @@ GitHub Releases include the section of this file that matches the release tag, f
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-23
+
+### Added
+
+- Official MCP Registry listing as `io.github.MiguelTVMS/shelly-cloud-mcp`: new `server.json` (schema `2025-12-11`, npm package, stdio transport, `SHELLY_CLOUD_SERVER` and secret `SHELLY_CLOUD_AUTH_KEY` environment variables) and `mcpName` in `package.json` for npm ownership verification.
+- Release workflow publishes to the MCP Registry after npm, using a pinned, Sigstore-verified `mcp-publisher` (`v1.8.28`) and GitHub OIDC login (no secrets). The tag/version check now also covers `server.json`.
+- `glama.json` declaring the Glama maintainers (`MiguelTVMS`, `KrennicMS`).
+
+### Changed
+
+- README badges for the Official MCP Registry and the Glama server score.
+
 ## [0.1.5] - 2026-12-23
 
 ### Changed

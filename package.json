@@ -1,6 +1,7 @@
 {
   "name": "shelly-cloud-mcp",
-  "version": "0.1.5",
+  "mcpName": "io.github.MiguelTVMS/shelly-cloud-mcp",
+  "version": "0.1.6",
   "description": "Unofficial open-source Model Context Protocol (MCP) server for the Shelly Cloud Control API (Claude Code, Codex, Cursor, Grok Bot)",
   "license": "MIT",
   "author": "Miguel Silva <miguel@miguel.ms>",

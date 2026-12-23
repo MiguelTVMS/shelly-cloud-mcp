@@ -1,7 +1,7 @@
 {
   "name": "shelly-cloud",
   "displayName": "Shelly Cloud",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Unofficial community plugin to monitor and control Shelly smart home devices (switches, relays, plugs, lights, dimmers, covers, and rollers) through the Shelly Cloud Control API. Not affiliated with or endorsed by Shelly Europe Ltd.",
   "author": {
     "name": "Miguel Silva",
