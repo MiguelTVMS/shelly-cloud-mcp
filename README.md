@@ -82,6 +82,12 @@ node dist/index.js
 | `shelly_control_cover` | `POST /v2/devices/api/set/cover` | Control a cover/roller (`position`: `open`/`close`/`stop` or `0-100`, `duration`, `relative`, `slatPosition`, `slatRelative`). |
 | `shelly_control_group` | `POST /v2/devices/api/set/groups` | Control groups of switches, covers, and/or lights in one request using `<ID>_<CHANNEL>` targets. |
 
+### Known API Behaviors & Performance Notes
+
+- **`toggle` latency (~2 to 5 seconds):** Shelly Cloud's v2 switch endpoint (`POST /v2/devices/api/set/switch`) only accepts an explicit boolean (`on: true` or `false`), with no native toggle command. Calling `shelly_control_switch` with `action: "toggle"` therefore performs two rate-limited API calls (read current state, then write the inverted state). When you already know the target state, pass `action: "on"` or `action: "off"` directly for faster execution (~0.5s).
+- **Power telemetry (`apower`) lag:** Immediately after switching a load on or off, Shelly Cloud's reported output state (`output`) updates right away, while instantaneous wattage (`apower`) may lag by a few seconds until the device's next metering report.
+- **Rate limit pacing:** Shelly Cloud enforces 1 request/second per account across all clients sharing the same Authorization Cloud Key. Prefer `shelly_get_devices_status` (up to 10 devices per request) and `shelly_control_group` for multi-device operations.
+
 ---
 
 ## Development & Verification
