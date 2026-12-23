@@ -82,6 +82,19 @@ node dist/index.js
 | `shelly_control_cover` | `POST /v2/devices/api/set/cover` | Control a cover/roller (`position`: `open`/`close`/`stop` or `0-100`, `duration`, `relative`, `slatPosition`, `slatRelative`). |
 | `shelly_control_group` | `POST /v2/devices/api/set/groups` | Control groups of switches, covers, and/or lights in one request using `<ID>_<CHANNEL>` targets. |
 
+### Verified Hardware & Test Coverage
+
+The server is built against the [Shelly Cloud Control API](https://shelly-api-docs.shelly.cloud/cloud-control-api/) and has been tested as follows:
+
+- **Live-verified read & telemetry (`shelly_list_devices`, `shelly_get_device_status`, `shelly_get_devices_status`, `shelly_check_firmware_updates`):**
+  - **Gen4:** Shelly 1PM Gen4 (`S4SW-001P16EU`), Shelly 2PM Gen4 (`S4SW-002P16EU`), Shelly 1PM Mini Gen4 (`S4SW-001P8EU`), Shelly Power Strip Gen4 (`S4PL-00416EU`), Shelly Flood Gen4 (`S4SN-0071A`).
+  - **Gen3:** Shelly 2PM Gen3 (`S3SW-002P16EU`), Shelly Plug S Gen3 (`S3PL-00112EU`), Shelly EM Gen3 (`S3EM-002CXCEU`), Shelly Gen3 sensor (`S3SN-0024X`).
+  - **Shelly BLU (via cloud-connected gateways):** Shelly BLU Button1 (`SBBT-002C`), Shelly BLU H&T (`SBHT-203C`).
+- **Live-verified device control (`shelly_control_switch`, `shelly_control_group`):**
+  - Verified end-to-end (`on`, `off`, `toggle`, `toggle_after` auto-revert timer, and switch groups) against a Shelly 1PM Gen4 (`S4SW-001P16EU`, `switch:0`) with state changes cross-checked in Home Assistant.
+- **Unit-tested with mocked API responses (live hardware feedback welcome):**
+  - `shelly_control_light` (dimmers / RGBW), `shelly_control_cover` (rollers / blinds / slat tilt), and Gen1 devices. If you test these on physical hardware and spot any quirks, please open an issue or PR!
+
 ### Known API Behaviors & Performance Notes
 
 - **`toggle` latency (~2 to 5 seconds):** Shelly Cloud's v2 switch endpoint (`POST /v2/devices/api/set/switch`) only accepts an explicit boolean (`on: true` or `false`), with no native toggle command. Calling `shelly_control_switch` with `action: "toggle"` therefore performs two rate-limited API calls (read current state, then write the inverted state). When you already know the target state, pass `action: "on"` or `action: "off"` directly for faster execution (~0.5s).
