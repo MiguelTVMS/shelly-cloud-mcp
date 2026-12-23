@@ -6,6 +6,10 @@ GitHub Releases include the section of this file that matches the release tag, f
 
 ## [Unreleased]
 
+### Changed
+
+- Release workflow now publishes to npm with npm Trusted Publishing (OIDC) and provenance (`npm publish --provenance --access public`) on Node.js 24 with the latest npm, replacing the `NPM_TOKEN` secret.
+
 ## [0.1.3] - 2026-12-23
 
 ### Added
