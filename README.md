@@ -2,6 +2,8 @@
 
 An open-source (MIT) [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server and Grok Bot / Cursor marketplace plugin for monitoring and controlling **Shelly** smart home devices (Gen1, Gen2, Gen3, and Gen4) via the official [Shelly Cloud Control API](https://shelly-api-docs.shelly.cloud/cloud-control-api/).
 
+> **Disclaimer:** This is an unofficial, community-maintained open-source project and is not affiliated with, endorsed by, or sponsored by Shelly Europe Ltd. "Shelly" is a trademark of Shelly Europe Ltd.
+
 ## Features
 
 - **Read & telemetry tools:** List all devices, check online status, Wi-Fi RSSI, power consumption, sensor readings, single or batch (up to 10 devices) v2 status/settings, and available firmware updates.
