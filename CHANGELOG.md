@@ -6,6 +6,8 @@ GitHub Releases include the section of this file that matches the release tag, f
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-23
+
 ### Added
 
 - README setup instructions for OpenAI Codex (`codex mcp add` and `~/.codex/config.toml`), Claude Code (`claude mcp add` and `.mcp.json`), and generic stdio MCP clients (standard `mcpServers` JSON and GUI form fields).
