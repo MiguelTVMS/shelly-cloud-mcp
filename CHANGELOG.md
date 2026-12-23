@@ -6,6 +6,8 @@ GitHub Releases include the section of this file that matches the release tag, f
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-23
+
 ### Added
 
 - `shelly_list_devices` now summarizes energy meter telemetry (`em1:*` power, apparent power, current, voltage, power factor, frequency, and `em1data:*` total active/returned energy), input states (`input:*`) and flood sensor state (`flood:*` alarm, mute, alarm mode).
