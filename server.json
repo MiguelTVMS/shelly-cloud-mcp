@@ -1,0 +1,39 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.MiguelTVMS/shelly-cloud-mcp",
+  "title": "Shelly Cloud (unofficial)",
+  "description": "Unofficial MCP server for the Shelly Cloud Control API: monitor and control Shelly devices.",
+  "version": "0.1.6",
+  "websiteUrl": "https://github.com/MiguelTVMS/shelly-cloud-mcp#readme",
+  "repository": {
+    "url": "https://github.com/MiguelTVMS/shelly-cloud-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "shelly-cloud-mcp",
+      "version": "0.1.6",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SHELLY_CLOUD_SERVER",
+          "description": "Your Shelly Cloud Server URI (Shelly app: User Settings -> Authorization cloud key), e.g. https://shelly-XX-eu.shelly.cloud",
+          "isRequired": true,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "SHELLY_CLOUD_AUTH_KEY",
+          "description": "Your Shelly Authorization Cloud Key (Shelly app: User Settings -> Authorization cloud key)",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

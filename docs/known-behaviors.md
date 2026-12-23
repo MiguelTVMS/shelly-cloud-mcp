@@ -15,6 +15,7 @@ Each entry follows the same shape: **what you see**, **why (as far as we know)**
 - [Deep-sleep and battery devices](#deep-sleep-and-battery-devices)
 - [Cached `cloud.connected` and `ws.connected`](#cached-cloudconnected-and-wsconnected)
 - [Cutting power to a device that powers other hardware](#cutting-power-to-a-device-that-powers-other-hardware)
+- [Official MCP Registry listing is in preview](#official-mcp-registry-listing-is-in-preview)
 
 ## Transient `DEVICE_FAILED_COMMAND`
 
@@ -70,3 +71,9 @@ Each entry follows the same shape: **what you see**, **why (as far as we know)**
 
 - **What you see:** switching off a smart plug that feeds a microcontroller, router or controller powers it down. When it is switched back on, the hardware does a cold boot ("power-on event" reset reason, uptime restarting near 0) and takes roughly 15 to 30 seconds to reconnect to its own network or integrations. Its connectivity entity in a home-automation system can also lag behind the real state.
 - **What to do:** treat this as the expected effect of the command, not a fault. After restoring power, wait at least 30 seconds, then confirm the downstream hardware is back (fresh short uptime plus a connectivity check). Do not test this kind of load without the owner's explicit approval.
+
+## Official MCP Registry listing is in preview
+
+- **What you see:** the `io.github.MiguelTVMS/shelly-cloud-mcp` entry on [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io) may briefly disappear or lag behind the latest npm version.
+- **Why:** the Official MCP Registry is still in preview and may reset data or ship breaking changes before general availability. Each release publishes `server.json` only after the matching npm version is live.
+- **What to do:** install from npm (`npx -y shelly-cloud-mcp`) as usual. If the listing is missing after a reset, re-run the Release workflow for the latest tag or publish `server.json` manually with `mcp-publisher`.
