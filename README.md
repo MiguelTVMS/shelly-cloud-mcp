@@ -91,9 +91,9 @@ The server is built against the [Shelly Cloud Control API](https://shelly-api-do
   - Shelly 2PM Gen4 (`S4SW-002P16EU`): multi-channel (`channel: 0` and `1`) and multi-target groups
   - Shelly 2PM Gen3 (`S3SW-002P16EU`): multi-channel (`channel: 0` and `1`) and multi-target groups
   - Shelly 1PM Mini Gen4 (`S4SW-001P8EU`, `switch:0`) including groups
+  - Shelly Plug S Gen3 (`S3PL-00112EU`, `switch:0`) including groups
 - **Live-verified read & telemetry (`shelly_list_devices`, `shelly_get_device_status`, `shelly_get_devices_status`, `shelly_check_firmware_updates`):**
   - Shelly Power Strip 4 Gen4 (`S4PL-00416EU`)
-  - Shelly Plug S Gen3 (`S3PL-00112EU`)
   - Shelly EM Gen3 (`S3EM-002CXCEU`): `shelly_list_devices` summarizes `em1:*` (power, apparent power, current, voltage, power factor, frequency) and `em1data:*` (total active and returned energy)
   - Shelly I4 Gen3 (`S3SN-0024X`): `shelly_list_devices` summarizes each `input:*` state
   - Shelly Flood Gen4 (`S4SN-0071A`): `shelly_list_devices` summarizes `flood:*` alarm, mute and alarm mode, plus battery
@@ -104,9 +104,7 @@ The server is built against the [Shelly Cloud Control API](https://shelly-api-do
 
 ### Known API Behaviors & Performance Notes
 
-- **`toggle` latency (~2 to 5 seconds):** Shelly Cloud's v2 switch endpoint (`POST /v2/devices/api/set/switch`) only accepts an explicit boolean (`on: true` or `false`), with no native toggle command. Calling `shelly_control_switch` with `action: "toggle"` therefore performs two rate-limited API calls (read current state, then write the inverted state). When you already know the target state, pass `action: "on"` or `action: "off"` directly for faster execution (~0.5s).
-- **Power telemetry (`apower`) lag:** Immediately after switching a load on or off, Shelly Cloud's reported output state (`output`) updates right away, while instantaneous wattage (`apower`) may lag by a few seconds until the device's next metering report.
-- **Rate limit pacing:** Shelly Cloud enforces 1 request/second per account across all clients sharing the same Authorization Cloud Key. Prefer `shelly_get_devices_status` (up to 10 devices per request) and `shelly_control_group` for multi-device operations.
+Shelly Cloud has a few quirks worth knowing about (`toggle` latency and stale state, transient `DEVICE_FAILED_COMMAND` errors, power telemetry lag, the 1 request/second rate limit, deep-sleep sensors and more). They are collected in [`docs/known-behaviors.md`](docs/known-behaviors.md). The short version: prefer explicit `on`/`off` over `toggle`, batch with `shelly_get_devices_status` and `shelly_control_group`, and retry once if a command fails transiently.
 
 ---
 

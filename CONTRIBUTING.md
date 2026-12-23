@@ -16,7 +16,8 @@ This repository follows **GitFlow**:
    - Open a Pull Request targeting `develop`.
 2. **Releases (`release/vX.Y.Z`):**
    - Branch off `develop` when preparing a release.
-   - Bump versions in `package.json` and `.cursor-plugin/plugin.json`, update changelog/docs, and verify CI.
+   - Bump versions in `package.json` and `.cursor-plugin/plugin.json`, and verify CI.
+   - Rename the `## [Unreleased]` heading in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD` (and add a fresh empty `## [Unreleased]` above it). The release workflow publishes that section as the GitHub Release notes, followed by GitHub's auto-generated list of merged changes. If no section matches the tag, it falls back to the auto-generated notes only. Every release must have clear notes summarizing the main changes.
    - Merge `release/vX.Y.Z` into `main`, tag `vX.Y.Z` on `main` (which triggers the GitHub Release / npm workflow), and back-merge `main` into `develop`.
 3. **Hotfixes (`hotfix/*`):**
    - Branch off `main` for urgent production fixes.

@@ -45,11 +45,30 @@ jobs:
             exit 1
           fi
 
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="$VERSION" '
+            /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md | awk 'NF { started = 1 } started' | tac | awk 'NF { started = 1 } started' | tac > release-notes.md
+          if [ -s release-notes.md ]; then
+            echo "Found CHANGELOG.md notes for $VERSION:"
+            cat release-notes.md
+          else
+            echo "No CHANGELOG.md section for $VERSION; falling back to generated notes only."
+            rm -f release-notes.md
+          fi
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" --generate-notes --verify-tag
+          if [ -f release-notes.md ]; then
+            gh release create "${GITHUB_REF_NAME}" --notes-file release-notes.md --generate-notes --verify-tag
+          else
+            gh release create "${GITHUB_REF_NAME}" --generate-notes --verify-tag
+          fi
 
       - name: Publish to npm (if NPM_TOKEN is configured)
         env:
