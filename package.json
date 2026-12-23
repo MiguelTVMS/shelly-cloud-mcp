@@ -1,6 +1,6 @@
 {
   "name": "shelly-cloud-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open-source Model Context Protocol (MCP) server for the Shelly Cloud Control API",
   "license": "MIT",
   "author": "Miguel Silva <miguel@miguel.ms>",

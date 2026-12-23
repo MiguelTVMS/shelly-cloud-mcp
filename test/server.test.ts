@@ -163,6 +163,56 @@ describe("Shelly Cloud MCP Server", () => {
     }
   });
 
+  it("honors pick (alias), pick_status and pick_settings on read tools", async () => {
+    const payloads: unknown[] = [];
+    const pair = await createConnectedPair(async (input, init) => {
+      assert.ok(String(input).includes("/v2/devices/api/get"));
+      payloads.push(JSON.parse(String(init?.body ?? "{}")));
+      return new Response(
+        JSON.stringify([
+          {
+            id: "dev1",
+            online: 1,
+            status: { sys: {}, wifi: {}, "switch:0": {}, cloud: {}, ble: {} },
+            settings: { ble: {}, wifi: {} },
+          },
+        ]),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+
+    try {
+      const single = await pair.client.callTool({
+        name: "shelly_get_device_status",
+        arguments: { device_id: "dev1", pick: ["sys", "wifi", "switch:0"] },
+      });
+      const singleJson = JSON.parse(getTextContent(single)) as { status: Record<string, unknown> };
+      assert.deepEqual(Object.keys(singleJson.status).sort(), ["switch:0", "sys", "wifi"]);
+      assert.deepEqual(payloads[0], {
+        ids: ["dev1"],
+        select: ["status"],
+        pick: { status: ["sys", "wifi", "switch:0"] },
+      });
+
+      const batch = await pair.client.callTool({
+        name: "shelly_get_devices_status",
+        arguments: { device_ids: ["dev1"], pick: ["wifi"], pick_status: ["sys"], pick_settings: ["ble"] },
+      });
+      const batchJson = JSON.parse(getTextContent(batch)) as {
+        devices: { status: Record<string, unknown>; settings: Record<string, unknown> }[];
+      };
+      assert.deepEqual(Object.keys(batchJson.devices[0]?.status ?? {}).sort(), ["sys", "wifi"]);
+      assert.deepEqual(Object.keys(batchJson.devices[0]?.settings ?? {}), ["ble"]);
+      assert.deepEqual(payloads[1], {
+        ids: ["dev1"],
+        select: ["status", "settings"],
+        pick: { status: ["wifi", "sys"], settings: ["ble"] },
+      });
+    } finally {
+      await pair.close();
+    }
+  });
+
   it("executes control tools including switch toggle, light, cover, and group", async () => {
     const calls: { url: string; body: unknown }[] = [];
 

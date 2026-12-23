@@ -69,8 +69,8 @@ node dist/index.js
 | Tool | Endpoint | Description |
 | --- | --- | --- |
 | `shelly_list_devices` | `POST /device/all_status` | Lists all registered devices with online status, model/gen, Wi-Fi RSSI, firmware update flags, and key telemetry. Supports `online_only` and `include_raw`. |
-| `shelly_get_device_status` | `POST /v2/devices/api/get` | Fetches full v2 status (and optional settings / `pick` keys) for a single device. |
-| `shelly_get_devices_status` | `POST /v2/devices/api/get` | Batch-fetches status and/or settings for 1 to 10 devices in a single API call. |
+| `shelly_get_device_status` | `POST /v2/devices/api/get` | Fetches full v2 status (and optional settings) for a single device. Use `pick` (or `pick_status`) and `pick_settings` to return only specific top-level keys, e.g. `pick: ["sys", "wifi", "switch:0"]`. |
+| `shelly_get_devices_status` | `POST /v2/devices/api/get` | Batch-fetches status and/or settings for 1 to 10 devices in a single API call. Supports the same `pick` / `pick_status` / `pick_settings` filters. |
 | `shelly_check_firmware_updates` | `POST /device/all_status` | Summarizes devices with pending stable (and optionally beta) firmware updates. |
 
 ### Control Tools (`readOnlyHint: false`)

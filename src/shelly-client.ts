@@ -23,6 +23,59 @@ export interface V2GetDevicesRequest {
   };
 }
 
+function uniqueKeys(keys: readonly string[] | undefined): string[] {
+  return keys === undefined ? [] : [...new Set(keys)];
+}
+
+function pickKeys(
+  section: Record<string, unknown>,
+  keys: readonly string[],
+): Record<string, unknown> {
+  const picked: Record<string, unknown> = {};
+  for (const key of keys) {
+    if (Object.prototype.hasOwnProperty.call(section, key)) {
+      picked[key] = section[key];
+    }
+  }
+  return picked;
+}
+
+/**
+ * Restricts a v2 device state to the picked top-level `status` / `settings` keys.
+ * Mirrors Shelly's documented behavior: a section is removed when none of its picked keys exist.
+ * Sections without a pick list are returned untouched.
+ */
+export function applyV2Pick(
+  state: V2DeviceState,
+  pickStatus: readonly string[],
+  pickSettings: readonly string[],
+): V2DeviceState {
+  const { status, settings, ...rest } = state;
+  const result: { -readonly [K in keyof V2DeviceState]: V2DeviceState[K] } = { ...rest };
+
+  if (status !== undefined) {
+    if (pickStatus.length === 0) {
+      result.status = status;
+    } else {
+      const picked = pickKeys(status, pickStatus);
+      if (Object.keys(picked).length > 0) {
+        result.status = picked;
+      }
+    }
+  }
+  if (settings !== undefined) {
+    if (pickSettings.length === 0) {
+      result.settings = settings;
+    } else {
+      const picked = pickKeys(settings, pickSettings);
+      if (Object.keys(picked).length > 0) {
+        result.settings = picked;
+      }
+    }
+  }
+  return result;
+}
+
 export interface V2DeviceState {
   readonly id: string;
   readonly type?: string;
@@ -602,20 +655,27 @@ export class ShellyClient {
     const payload: Record<string, unknown> = {
       ids: [...request.ids],
     };
-    if (request.select !== undefined && request.select.length > 0) {
-      payload["select"] = [...request.select];
+
+    // Shelly Cloud v2 expects: { select: [...], pick: { status: [...], settings: [...] } }.
+    // Empty pick lists are dropped (Shelly would otherwise treat them as "fetch all" or fail),
+    // and a picked section is always added to `select` so it is never silently ignored.
+    const pickStatus = uniqueKeys(request.pick?.status);
+    const pickSettings = uniqueKeys(request.pick?.settings);
+    const select = new Set<"status" | "settings">(request.select ?? []);
+    const pickObj: Record<string, string[]> = {};
+    if (pickStatus.length > 0) {
+      pickObj["status"] = pickStatus;
+      select.add("status");
     }
-    if (request.pick !== undefined) {
-      const pickObj: Record<string, string[]> = {};
-      if (request.pick.status !== undefined) {
-        pickObj["status"] = [...request.pick.status];
-      }
-      if (request.pick.settings !== undefined) {
-        pickObj["settings"] = [...request.pick.settings];
-      }
-      if (Object.keys(pickObj).length > 0) {
-        payload["pick"] = pickObj;
-      }
+    if (pickSettings.length > 0) {
+      pickObj["settings"] = pickSettings;
+      select.add("settings");
+    }
+    if (select.size > 0) {
+      payload["select"] = [...select];
+    }
+    if (Object.keys(pickObj).length > 0) {
+      payload["pick"] = pickObj;
     }
 
     const response = await this.requestWithRetry(
@@ -643,7 +703,11 @@ export class ShellyClient {
       );
     }
 
-    return body as V2DeviceState[];
+    // Defensive client-side filtering: guarantees only the requested top-level keys are
+    // returned even if the cloud server ignores or partially honors `pick`.
+    return (body as V2DeviceState[]).map((state) =>
+      applyV2Pick(state, pickStatus, pickSettings),
+    );
   }
 
   /**

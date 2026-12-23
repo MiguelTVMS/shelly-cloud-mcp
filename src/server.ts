@@ -13,10 +13,34 @@ import type {
   GroupControlRequest,
   LightCommand,
   SwitchCommand,
+  V2GetDevicesRequest,
 } from "./shelly-client.js";
 
 export const SERVER_NAME = "shelly-cloud-mcp";
-export const SERVER_VERSION = "0.1.0";
+export const SERVER_VERSION = "0.1.1";
+
+function buildPick(
+  pick: readonly string[] | undefined,
+  pickStatus: readonly string[] | undefined,
+  pickSettings: readonly string[] | undefined,
+): V2GetDevicesRequest["pick"] | undefined {
+  const status = [...(pick ?? []), ...(pickStatus ?? [])];
+  const settings = [...(pickSettings ?? [])];
+  if (status.length === 0 && settings.length === 0) {
+    return undefined;
+  }
+  return {
+    ...(status.length > 0 ? { status } : {}),
+    ...(settings.length > 0 ? { settings } : {}),
+  };
+}
+
+const pickSchema = z
+  .array(z.string().min(1))
+  .optional()
+  .describe(
+    "Optional top-level status keys to return, e.g. ['sys', 'wifi', 'switch:0']. Shorthand for pick_status.",
+  );
 
 function jsonResult(data: unknown): CallToolResult {
   return {
@@ -229,6 +253,7 @@ export function createShellyMcpServer(client: ShellyClient): McpServer {
           .boolean()
           .optional()
           .describe("When true, also request device settings in addition to status."),
+        pick: pickSchema,
         pick_status: z
           .array(z.string().min(1))
           .optional()
@@ -240,25 +265,19 @@ export function createShellyMcpServer(client: ShellyClient): McpServer {
       },
       annotations: READ_ANNOTATIONS,
     },
-    async ({ device_id, include_settings, pick_status, pick_settings }) => {
+    async ({ device_id, include_settings, pick, pick_status, pick_settings }) => {
       try {
         const select: ("status" | "settings")[] = ["status"];
-        if (include_settings === true || (pick_settings !== undefined && pick_settings.length > 0)) {
+        if (include_settings === true) {
           select.push("settings");
         }
 
-        const pick =
-          pick_status !== undefined || pick_settings !== undefined
-            ? {
-                ...(pick_status !== undefined ? { status: pick_status } : {}),
-                ...(pick_settings !== undefined ? { settings: pick_settings } : {}),
-              }
-            : undefined;
+        const pickRequest = buildPick(pick, pick_status, pick_settings);
 
         const devices = await client.getDevicesV2({
           ids: [device_id],
           select,
-          ...(pick !== undefined ? { pick } : {}),
+          ...(pickRequest !== undefined ? { pick: pickRequest } : {}),
         });
 
         const device = devices[0];
@@ -291,6 +310,7 @@ export function createShellyMcpServer(client: ShellyClient): McpServer {
           .min(1)
           .optional()
           .describe("Additional sections to fetch: 'status', 'settings', or both (default: ['status'])."),
+        pick: pickSchema,
         pick_status: z
           .array(z.string().min(1))
           .optional()
@@ -302,20 +322,14 @@ export function createShellyMcpServer(client: ShellyClient): McpServer {
       },
       annotations: READ_ANNOTATIONS,
     },
-    async ({ device_ids, select, pick_status, pick_settings }) => {
+    async ({ device_ids, select, pick, pick_status, pick_settings }) => {
       try {
-        const pick =
-          pick_status !== undefined || pick_settings !== undefined
-            ? {
-                ...(pick_status !== undefined ? { status: pick_status } : {}),
-                ...(pick_settings !== undefined ? { settings: pick_settings } : {}),
-              }
-            : undefined;
+        const pickRequest = buildPick(pick, pick_status, pick_settings);
 
         const devices = await client.getDevicesV2({
           ids: device_ids,
           select: select ?? ["status"],
-          ...(pick !== undefined ? { pick } : {}),
+          ...(pickRequest !== undefined ? { pick: pickRequest } : {}),
         });
 
         return jsonResult({

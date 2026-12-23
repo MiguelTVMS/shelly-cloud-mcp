@@ -95,6 +95,61 @@ describe("ShellyClient", () => {
     assert.equal(states[0]?.id, "b48a0a1cd978");
   });
 
+  it("sends the documented pick shape, adds picked sections to select, and drops empty lists", async () => {
+    const payloads: unknown[] = [];
+    const client = makeClient(async (_input, init) => {
+      payloads.push(JSON.parse(String(init?.body ?? "{}")));
+      return new Response("[]", { status: 200 });
+    });
+
+    await client.getDevicesV2({
+      ids: ["a"],
+      select: ["status"],
+      pick: { status: ["sys", "sys", "wifi"], settings: ["ble"] },
+    });
+    await client.getDevicesV2({ ids: ["a"], pick: { status: [], settings: [] } });
+
+    assert.deepEqual(payloads[0], {
+      ids: ["a"],
+      select: ["status", "settings"],
+      pick: { status: ["sys", "wifi"], settings: ["ble"] },
+    });
+    assert.deepEqual(payloads[1], { ids: ["a"] });
+  });
+
+  it("filters status and settings client-side when Shelly returns extra keys", async () => {
+    const client = makeClient(
+      async () =>
+        new Response(
+          JSON.stringify([
+            {
+              id: "d1",
+              online: 1,
+              status: { sys: { uptime: 1 }, wifi: { rssi: -50 }, ble: {}, "switch:0": { output: true } },
+              settings: { ble: { enable: true }, wifi: { sta: {} } },
+            },
+            { id: "d2", online: 1, status: { cloud: { connected: true } } },
+            { id: "d3", online: 0 },
+          ]),
+          { status: 200 },
+        ),
+    );
+
+    const picked = await client.getDevicesV2({
+      ids: ["d1", "d2", "d3"],
+      select: ["status", "settings"],
+      pick: { status: ["sys", "wifi", "switch:0", "nope"], settings: ["ble"] },
+    });
+    assert.deepEqual(Object.keys(picked[0]?.status ?? {}).sort(), ["switch:0", "sys", "wifi"]);
+    assert.deepEqual(Object.keys(picked[0]?.settings ?? {}), ["ble"]);
+    assert.equal(picked[1]?.status, undefined, "status removed when no picked key exists");
+    assert.equal(picked[2]?.status, undefined);
+    assert.equal(picked[1]?.id, "d2");
+
+    const full = await client.getDevicesV2({ ids: ["d1"], select: ["status"] });
+    assert.deepEqual(Object.keys(full[0]?.status ?? {}).sort(), ["ble", "switch:0", "sys", "wifi"]);
+  });
+
   it("rejects empty or >10 device ID lists in getDevicesV2", async () => {
     const client = makeClient(async () => new Response("[]", { status: 200 }));
     await assert.rejects(() => client.getDevicesV2({ ids: [] }), /1 and 10/);
