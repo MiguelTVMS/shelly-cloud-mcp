@@ -6,6 +6,10 @@ GitHub Releases include the section of this file that matches the release tag, f
 
 ## [Unreleased]
 
+### Added
+
+- README setup instructions for OpenAI Codex (`codex mcp add` and `~/.codex/config.toml`), Claude Code (`claude mcp add` and `.mcp.json`), and generic stdio MCP clients (standard `mcpServers` JSON and GUI form fields).
+
 ### Changed
 
 - Release workflow now publishes to npm with npm Trusted Publishing (OIDC) and provenance (`npm publish --provenance --access public`) on Node.js 24 with the latest npm, replacing the `NPM_TOKEN` secret.

@@ -47,6 +47,95 @@ Add the MCP server configuration (matches `mcp.json`):
 }
 ```
 
+### In OpenAI Codex
+
+Add the server with the Codex CLI:
+
+```bash
+codex mcp add shelly-cloud \
+  --env SHELLY_CLOUD_SERVER=https://shelly-XX-eu.shelly.cloud \
+  --env SHELLY_CLOUD_AUTH_KEY=your-shelly-cloud-auth-key \
+  -- npx -y shelly-cloud-mcp
+```
+
+Or edit `~/.codex/config.toml` directly:
+
+```toml
+[mcp_servers.shelly-cloud]
+command = "npx"
+args = ["-y", "shelly-cloud-mcp"]
+
+[mcp_servers.shelly-cloud.env]
+SHELLY_CLOUD_SERVER = "https://shelly-XX-eu.shelly.cloud"
+SHELLY_CLOUD_AUTH_KEY = "your-shelly-cloud-auth-key"
+```
+
+Run `codex mcp list` (or `/mcp` inside Codex) to confirm the server is connected.
+
+### In Claude Code
+
+Add the server with the Claude Code CLI (use `--scope user` to make it available in every project, or `--scope project` to write a shared `.mcp.json`):
+
+```bash
+claude mcp add --transport stdio \
+  --env SHELLY_CLOUD_SERVER=https://shelly-XX-eu.shelly.cloud \
+  --env SHELLY_CLOUD_AUTH_KEY=your-shelly-cloud-auth-key \
+  shelly-cloud -- npx -y shelly-cloud-mcp
+```
+
+Or add it to a project `.mcp.json` (Claude Code expands `${VAR}` from your shell environment, so the key stays out of git):
+
+```json
+{
+  "mcpServers": {
+    "shelly-cloud": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "shelly-cloud-mcp"],
+      "env": {
+        "SHELLY_CLOUD_SERVER": "${SHELLY_CLOUD_SERVER}",
+        "SHELLY_CLOUD_AUTH_KEY": "${SHELLY_CLOUD_AUTH_KEY}"
+      }
+    }
+  }
+}
+```
+
+Run `claude mcp list` (or `/mcp` inside Claude Code) to confirm the server is connected.
+
+### In Other MCP Clients (Cursor, Claude Desktop, Windsurf, VS Code, ...)
+
+Most stdio MCP hosts accept the standard `mcpServers` JSON block (for example `~/.cursor/mcp.json`, `claude_desktop_config.json`, or `~/.codeium/windsurf/mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "shelly-cloud": {
+      "command": "npx",
+      "args": ["-y", "shelly-cloud-mcp"],
+      "env": {
+        "SHELLY_CLOUD_SERVER": "https://shelly-XX-eu.shelly.cloud",
+        "SHELLY_CLOUD_AUTH_KEY": "your-shelly-cloud-auth-key"
+      }
+    }
+  }
+}
+```
+
+> **VS Code** uses a `servers` key instead of `mcpServers` in `.vscode/mcp.json`, with the same `command`, `args` and `env` fields plus `"type": "stdio"`.
+
+For clients with a GUI form, use:
+
+| Field | Value |
+| --- | --- |
+| Transport | `stdio` |
+| Command | `npx` |
+| Arguments | `-y shelly-cloud-mcp` |
+| Env `SHELLY_CLOUD_SERVER` | Your Shelly Cloud Server URI |
+| Env `SHELLY_CLOUD_AUTH_KEY` | Your Authorization Cloud Key |
+
+Requires Node.js 20 or later on the machine running the client.
+
 ### Running Locally from Source
 
 ```bash
