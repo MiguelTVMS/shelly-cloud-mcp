@@ -1,0 +1,115 @@
+# Shelly Cloud MCP Server & Marketplace Plugin
+
+An open-source (MIT) [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server and Grok Bot / Cursor marketplace plugin for monitoring and controlling **Shelly** smart home devices (Gen1, Gen2, Gen3, and Gen4) via the official [Shelly Cloud Control API](https://shelly-api-docs.shelly.cloud/cloud-control-api/).
+
+## Features
+
+- **Read & telemetry tools:** List all devices, check online status, Wi-Fi RSSI, power consumption, sensor readings, single or batch (up to 10 devices) v2 status/settings, and available firmware updates.
+- **Device control tools:** Control switches/relays/plugs (on/off/toggle with optional auto-revert timer), lights/dimmers/RGBW, covers/rollers (open/close/stop, position, relative move, slat tilt), and multi-device groups.
+- **Built-in rate limiting & retry:** Automatically paces requests (>= 1.05s between calls) to stay within Shelly Cloud's 1 request/second per-account limit and politely retries HTTP `429` responses.
+- **Secret hygiene:** Redacts `SHELLY_CLOUD_AUTH_KEY` from all error messages and logs. No secrets are stored in the repository.
+- **Marketplace-ready plugin bundle:** Includes `.cursor-plugin/plugin.json`, `mcp.json`, `assets/logo.svg`, and `skills/shelly-cloud/SKILL.md`.
+
+---
+
+## Prerequisites: Get Your Shelly Cloud Credentials
+
+1. Open [Shelly Smart Control](https://control.shelly.cloud/) (or the Shelly mobile app).
+2. Go to **User Settings -> Authorization cloud key**.
+3. Copy both values:
+   - **Server URI** (e.g. `https://shelly-XX-eu.shelly.cloud`) -> `SHELLY_CLOUD_SERVER`
+   - **Authorization Cloud Key** -> `SHELLY_CLOUD_AUTH_KEY`
+
+> **Security note:** Never share your Authorization Cloud Key or commit it to git. Changing your Shelly account password rotates this key.
+
+---
+
+## Installation & Usage
+
+### In Grok Bot / Cursor (Plugin or Custom MCP Connector)
+
+Add the MCP server configuration (matches `mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "shelly-cloud": {
+      "command": "npx",
+      "args": ["-y", "shelly-cloud-mcp"],
+      "env": {
+        "SHELLY_CLOUD_SERVER": "https://shelly-XX-eu.shelly.cloud",
+        "SHELLY_CLOUD_AUTH_KEY": "your-shelly-cloud-auth-key"
+      }
+    }
+  }
+}
+```
+
+### Running Locally from Source
+
+```bash
+git clone https://github.com/MiguelTVMS/shelly-cloud-mcp.git
+cd shelly-cloud-mcp
+npm ci
+npm run build
+
+SHELLY_CLOUD_SERVER="https://shelly-XX-eu.shelly.cloud" \
+SHELLY_CLOUD_AUTH_KEY="your-shelly-cloud-auth-key" \
+node dist/index.js
+```
+
+---
+
+## Tool Reference
+
+### Read Tools (`readOnlyHint: true`)
+
+| Tool | Endpoint | Description |
+| --- | --- | --- |
+| `shelly_list_devices` | `POST /device/all_status` | Lists all registered devices with online status, model/gen, Wi-Fi RSSI, firmware update flags, and key telemetry. Supports `online_only` and `include_raw`. |
+| `shelly_get_device_status` | `POST /v2/devices/api/get` | Fetches full v2 status (and optional settings / `pick` keys) for a single device. |
+| `shelly_get_devices_status` | `POST /v2/devices/api/get` | Batch-fetches status and/or settings for 1 to 10 devices in a single API call. |
+| `shelly_check_firmware_updates` | `POST /device/all_status` | Summarizes devices with pending stable (and optionally beta) firmware updates. |
+
+### Control Tools (`readOnlyHint: false`)
+
+| Tool | Endpoint | Description |
+| --- | --- | --- |
+| `shelly_control_switch` | `POST /v2/devices/api/set/switch` | Turn a switch/relay/plug `on`, `off`, or `toggle` on a given `channel` (default `0`) with optional `toggle_after` timer (seconds). |
+| `shelly_control_light` | `POST /v2/devices/api/set/light` | Control a light/dimmer/RGBW (`on`, `toggle_after`, `mode`, `brightness`, `temperature`, `red`, `green`, `blue`, `white`, `gain`, `effect`). |
+| `shelly_control_cover` | `POST /v2/devices/api/set/cover` | Control a cover/roller (`position`: `open`/`close`/`stop` or `0-100`, `duration`, `relative`, `slatPosition`, `slatRelative`). |
+| `shelly_control_group` | `POST /v2/devices/api/set/groups` | Control groups of switches, covers, and/or lights in one request using `<ID>_<CHANNEL>` targets. |
+
+---
+
+## Development & Verification
+
+Requires **Node.js >= 20**.
+
+```bash
+npm ci
+npm run typecheck
+npm run lint
+npm run build
+npm test
+npm run smoke
+```
+
+### Contributing & GitFlow
+
+This repository uses **GitFlow**: `develop` is the default branch for ongoing work and `main` always holds the latest stable release. See [CONTRIBUTING.md](./CONTRIBUTING.md) for branch naming, PR guidelines, and release steps.
+
+### Testing Instructions for Marketplace Reviewers
+
+1. **Automated test suite (no Shelly account required):**
+   Run `npm ci && npm run typecheck && npm run build && npm test`. All unit and in-memory MCP protocol tests use mocked HTTP responses and verify URL normalization, secret redaction, rate limiting, HTTP 429 retry, and all 8 MCP tools.
+2. **Stdio MCP smoke test:**
+   Start `SHELLY_CLOUD_SERVER=https://shelly-1-eu.shelly.cloud SHELLY_CLOUD_AUTH_KEY=dummy node dist/index.js` and send JSON-RPC `initialize` followed by `tools/list` over stdio to confirm all 8 tools and their annotations are advertised cleanly.
+3. **Live Shelly Cloud verification (optional):**
+   Configure `SHELLY_CLOUD_SERVER` and `SHELLY_CLOUD_AUTH_KEY` from a Shelly Cloud account, call `shelly_list_devices` to inspect devices, and test `shelly_get_device_status` or `shelly_control_switch` against a test plug/relay.
+
+---
+
+## License
+
+MIT License — see [LICENSE](./LICENSE).

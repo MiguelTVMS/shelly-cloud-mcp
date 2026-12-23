@@ -1,0 +1,30 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in shelly-cloud-mcp
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug. Never include your SHELLY_CLOUD_AUTH_KEY.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Call tool '...'
+        2. With arguments '...'
+        3. Observe error '...'
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, client (Grok Bot / Cursor / Claude / etc.), and Shelly device model/generation.
+      placeholder: "Node 22, Grok Bot, Shelly Plus 1PM (Gen2)"
+    validations:
+      required: true

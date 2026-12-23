@@ -1,0 +1,21 @@
+{
+  "name": "shelly-cloud",
+  "displayName": "Shelly Cloud",
+  "version": "0.1.0",
+  "description": "Monitor and control Shelly smart home devices (switches, relays, plugs, lights, dimmers, covers, and rollers) through the official Shelly Cloud Control API.",
+  "author": {
+    "name": "Miguel Silva",
+    "url": "https://github.com/MiguelTVMS"
+  },
+  "repository": "https://github.com/MiguelTVMS/shelly-cloud-mcp",
+  "license": "MIT",
+  "keywords": [
+    "shelly",
+    "shelly-cloud",
+    "smart-home",
+    "iot",
+    "home-automation",
+    "mcp"
+  ],
+  "logo": "assets/logo.svg"
+}

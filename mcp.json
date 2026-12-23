@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "shelly-cloud": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "shelly-cloud-mcp"
+      ],
+      "env": {
+        "SHELLY_CLOUD_SERVER": "${SHELLY_CLOUD_SERVER}",
+        "SHELLY_CLOUD_AUTH_KEY": "${SHELLY_CLOUD_AUTH_KEY}"
+      }
+    }
+  }
+}
