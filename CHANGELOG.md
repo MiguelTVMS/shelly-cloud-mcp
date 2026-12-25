@@ -6,6 +6,14 @@ GitHub Releases include the section of this file that matches the release tag, f
 
 ## [Unreleased]
 
+### Added
+
+- Plugin `variables` JSON Schema in `.cursor-plugin/plugin.json` declaring `SHELLY_CLOUD_SERVER` and `SHELLY_CLOUD_AUTH_KEY` for Grok Bot / Cursor marketplace install, plus a unit test that checks plugin manifest integrity.
+
+### Changed
+
+- Marketplace plugin author name set to João Miguel Marques Silva.
+
 ## [0.1.6] - 2026-12-23
 
 ### Added
