@@ -39,6 +39,8 @@ Listed on the [Official MCP Registry](https://registry.modelcontextprotocol.io) 
 
 ### In Grok Bot / Cursor (Plugin or Custom MCP Connector)
 
+When installing the marketplace plugin, Grok Bot / Cursor prompts for `SHELLY_CLOUD_SERVER` and `SHELLY_CLOUD_AUTH_KEY` from the plugin `variables` schema. The repository stores only `${VAR}` placeholders, never credential values.
+
 Add the MCP server configuration (matches `mcp.json`):
 
 ```json
