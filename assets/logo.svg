@@ -1,24 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Shelly Cloud MCP">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Shelly Cloud MCP concept B: precision smart-switch module">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0B1F3A"/>
-      <stop offset="100%" stop-color="#0F4C81"/>
+    <linearGradient id="sb-bg" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#2A3158"/>
+      <stop offset="0.5" stop-color="#1A1F3D"/>
+      <stop offset="1" stop-color="#0D1024"/>
     </linearGradient>
-    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#0284C7"/>
+    <linearGradient id="sb-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.05"/>
     </linearGradient>
-    <linearGradient id="bolt" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FDE047"/>
-      <stop offset="100%" stop-color="#F59E0B"/>
+    <linearGradient id="sb-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A4478"/>
+      <stop offset="1" stop-color="#232A52"/>
     </linearGradient>
+    <linearGradient id="sb-face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F8FBFF"/>
+      <stop offset="1" stop-color="#D6E4F5"/>
+    </linearGradient>
+    <linearGradient id="sb-track" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B3A66"/>
+      <stop offset="1" stop-color="#08294A"/>
+    </linearGradient>
+    <radialGradient id="sb-knob" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.35" stop-color="#BAE6FD"/>
+      <stop offset="1" stop-color="#0EA5E9"/>
+    </radialGradient>
+    <linearGradient id="sb-lit" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#7DD3FC" stop-opacity="0.85"/>
+    </linearGradient>
+    <radialGradient id="sb-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <circle cx="256" cy="256" r="196" fill="none" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="6"/>
-  <path d="M168 326h184c40 0 72-31 72-70 0-35-25-64-59-69-11-44-51-77-99-77-46 0-86 30-98 73-3 0-6-.5-9-.5-41 0-75 33-75 73.5 0 39 32 70 72 70z" fill="url(#cloud)"/>
-  <path d="M274 176l-58 92h44l-18 76 66-98h-44l10-70z" fill="url(#bolt)"/>
-  <circle cx="152" cy="376" r="14" fill="#38BDF8"/>
-  <circle cx="256" cy="376" r="14" fill="#7DD3FC"/>
-  <circle cx="360" cy="376" r="14" fill="#38BDF8"/>
-  <path d="M166 376h76M270 376h76" stroke="#7DD3FC" stroke-width="6" stroke-linecap="round" stroke-opacity="0.7"/>
+  <rect width="512" height="512" rx="112" fill="url(#sb-bg)"/>
+  <rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="url(#sb-rim)" stroke-width="6"/>
+
+  <!-- wireless arcs -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M196 118a86 86 0 0 1 120 0" stroke="#7DD3FC" stroke-width="18" stroke-opacity="0.95"/>
+    <path d="M166 88a128 128 0 0 1 180 0" stroke="#7DD3FC" stroke-width="18" stroke-opacity="0.45"/>
+  </g>
+
+  <!-- module body with depth -->
+  <rect x="146" y="150" width="220" height="290" rx="56" fill="#0A0D1E" fill-opacity="0.55"/>
+  <rect x="146" y="140" width="220" height="290" rx="56" fill="url(#sb-body)" stroke="#8FA3D9" stroke-opacity="0.35" stroke-width="4"/>
+  <!-- inner bezel / face -->
+  <rect x="170" y="164" width="172" height="242" rx="40" fill="url(#sb-face)"/>
+  <rect x="170" y="164" width="172" height="242" rx="40" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="3"/>
+
+  <!-- toggle track -->
+  <rect x="222" y="196" width="68" height="150" rx="34" fill="url(#sb-track)"/>
+  <!-- illuminated lower pill -->
+  <rect x="232" y="262" width="48" height="74" rx="24" fill="url(#sb-lit)"/>
+  <!-- knob glow + knob -->
+  <circle cx="256" cy="232" r="62" fill="url(#sb-halo)"/>
+  <circle cx="256" cy="234" r="40" fill="#0369A1" fill-opacity="0.35"/>
+  <circle cx="256" cy="230" r="40" fill="url(#sb-knob)"/>
+  <circle cx="256" cy="230" r="40" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="4"/>
+  <circle cx="244" cy="218" r="9" fill="#FFFFFF" fill-opacity="0.9"/>
+
+  <!-- status pill indicator -->
+  <rect x="222" y="366" width="68" height="18" rx="9" fill="#38BDF8"/>
+  <rect x="222" y="366" width="68" height="18" rx="9" fill="none" stroke="#BAE6FD" stroke-width="2"/>
 </svg>
